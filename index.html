@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atividade: Instalação e Configuração de um Servidor Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #050505;
+            --card-bg: rgba(20, 20, 25, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #00f0ff;
+            --primary-dark: #00b3bf;
+            --secondary: #7000ff;
+            --accent: #ff0055;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --input-bg: rgba(255, 255, 255, 0.03);
+            --danger: #ef4444;
+            --shadow-glow: 0 0 20px rgba(0, 240, 255, 0.3);
+            --radius-xl: 16px;
+            --radius-md: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(112, 0, 255, 0.15) 0%, transparent 60%);
+            z-index: -1;
+            filter: blur(60px);
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.1) 0%, transparent 60%);
+            z-index: -1;
+            filter: blur(60px);
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        .instruction {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xl);
+            padding: 35px;
+            margin-bottom: 30px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 15px rgba(112, 0, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            border-radius: var(--radius-md);
+            font-size: 1.05rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]::placeholder, textarea::placeholder {
+            color: #52525b;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: rgba(0, 240, 255, 0.05);
+            box-shadow: 0 0 0 1px var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 180px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+        }
+
+        .question-title::before {
+            content: "Q";
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-right: 12px;
+            color: #fff;
+        }
+
+        .question-desc {
+            color: #d4d4d8;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            font-weight: 300;
+            line-height: 1.7;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Custom Radio Button styling */
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .custom-radio {
+            position: relative;
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            background: transparent;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            margin-right: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option input[type="radio"]:checked ~ .custom-radio {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+        }
+
+        .custom-radio::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .option input[type="radio"]:checked ~ .custom-radio::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .option input[type="radio"]:checked ~ .option-text {
+            color: #fff;
+            text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+        }
+
+        .option-text {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: 1.05rem;
+            transition: color 0.2s ease;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .error-message {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            font-weight: 400;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        button {
+            position: relative;
+            padding: 16px 36px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            border-radius: 50px;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        #btn-finalizar {
+            background: linear-gradient(135deg, var(--secondary) 0%, #4f46e5 100%);
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(112, 0, 255, 0.4);
+            flex: 1;
+            max-width: 350px;
+        }
+
+        #btn-finalizar:hover {
+            box-shadow: 0 15px 25px -5px rgba(112, 0, 255, 0.6);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #8121ff 0%, #5b54fa 100%);
+        }
+
+        #btn-limpar {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            flex: 1;
+            max-width: 200px;
+        }
+
+        #btn-limpar:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 2rem; }
+            .card { padding: 25px; }
+            .actions { flex-direction: column; }
+            #btn-finalizar, #btn-limpar { max-width: 100%; width: 100%; }
+            body { padding: 20px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Instalação e Configuração<br>de um Servidor Web</h1>
+        <p class="instruction">Complete a avaliação técnica. Suas respostas serão processadas e o Relatório Final será gerado logo em seguida.</p>
+    </header>
+
+    <form id="atividade-form">
+        <!-- Identificação do Aluno -->
+        <section class="card">
+            <div class="form-group">
+                <label for="nome">Aluno (Nome Completo)</label>
+                <input type="text" id="nome" name="nome" placeholder="Digite seu nome..." required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="curso">Curso / Turma</label>
+                <input type="text" id="curso" name="curso" placeholder="Informe seu curso..." required>
+            </div>
+        </section>
+
+        <div id="mensagem-erro" class="error-message"></div>
+
+        <!-- Questão 1 -->
+        <section class="card questao" data-id="1">
+            <div class="question-title">01</div>
+            <p class="question-desc">Uma turma de programação web publicou um site estático em um servidor Ubuntu e, antes de configurar domínio e certificado digital, o professor pediu que os alunos confirmassem se o Apache estava realmente funcionando. Segundo o material, qual é a forma mais adequada de fazer essa verificação inicial?</p>
+            <div class="options-group">
+                <label class="option">
+                    <input type="radio" name="q1" value="A">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">a) Abrir o navegador e testar o endereço http://IP_DO_SERVIDOR; se aparecer a página padrão do Apache, o serviço está funcionando.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="B">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">b) Abrir o arquivo de configuração do SSH e verificar se a porta 22 está liberada.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="C">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">c) Criar imediatamente um registro DNS do tipo CNAME para o domínio principal.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q1" value="D">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">d) Ativar o HTTPS no navegador e verificar se já aparece o cadeado de segurança.</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Questão 2 -->
+        <section class="card questao" data-id="2">
+            <div class="question-title">02</div>
+            <p class="question-desc">Durante a primeira publicação de um site no Apache, um aluno decidiu copiar seus arquivos HTML, CSS e JS para o local padrão utilizado pelo servidor no Ubuntu. De acordo com o conteúdo estudado, em qual diretório esse site padrão normalmente fica armazenado?</p>
+            <div class="options-group">
+                <label class="option">
+                    <input type="radio" name="q2" value="A">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">a) /etc/apache2/sites-enabled</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="B">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">b) /var/www/html</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="C">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">c) /usr/local/apache/public</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q2" value="D">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">d) /home/usuario/apache/site</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Questão 3 -->
+        <section class="card questao" data-id="3">
+            <div class="question-title">03</div>
+            <p class="question-desc">Em uma aula prática, o professor explicou que, para organizar melhor vários sites no mesmo servidor, não é ideal deixar tudo diretamente em /var/www/html. Em vez disso, o conteúdo recomenda uma abordagem mais organizada usando Virtual Host. Nesse contexto, qual é a principal vantagem dessa prática?</p>
+            <div class="options-group">
+                <label class="option">
+                    <input type="radio" name="q3" value="A">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">a) Permitir que o Apache funcione sem precisar de firewall.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="B">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">b) Fazer o domínio funcionar sem necessidade de DNS.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="C">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">c) Separar cada site em sua própria pasta e configuração, facilitando a organização e o gerenciamento.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q3" value="D">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">d) Substituir completamente a necessidade de usar HTTPS no servidor.</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Questão 4 -->
+        <section class="card questao" data-id="4">
+            <div class="question-title">04</div>
+            <p class="question-desc">Um estudante configurou o firewall ufw no Ubuntu e precisava liberar tanto o acesso remoto administrativo quanto o acesso web completo ao site. Conforme o conteúdo estudado, qual alternativa representa corretamente as liberações esperadas para esse cenário?</p>
+            <div class="options-group">
+                <label class="option">
+                    <input type="radio" name="q4" value="A">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">a) Liberar apenas a porta 21, pois ela atende arquivos e páginas web.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="B">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">b) Liberar OpenSSH e o perfil Apache Full, contemplando SSH, HTTP e HTTPS.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="C">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">c) Liberar somente a porta 443, pois ela substitui todas as demais.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q4" value="D">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">d) Liberar apenas a porta 80, pois o SSH não deve ser acessado em servidores Linux.</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Questão 5 -->
+        <section class="card questao" data-id="5">
+            <div class="question-title">05</div>
+            <p class="question-desc">Na parte do conteúdo que trata de publicação com GitHub Pages e uso de domínio personalizado, foi explicado que o domínio raiz e o www não são configurados da mesma forma no DNS. De acordo com o texto, qual alternativa descreve corretamente essa configuração?</p>
+            <div class="options-group">
+                <label class="option">
+                    <input type="radio" name="q5" value="A">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">a) O domínio raiz deve usar CNAME e o www deve usar apenas registro TXT.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="B">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">b) Tanto o domínio raiz quanto o www devem usar exclusivamente registros MX.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="C">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">c) O domínio raiz pode usar registros A, enquanto o www normalmente usa CNAME apontando para usuario.github.io.</span>
+                </label>
+                <label class="option">
+                    <input type="radio" name="q5" value="D">
+                    <div class="custom-radio"></div>
+                    <span class="option-text">d) O domínio raiz deve usar apenas registro PTR, enquanto o www usa registro AAAA.</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Questão 6 (Aberta) -->
+        <section class="card questao" data-id="6">
+            <div class="question-title">06</div>
+            <p class="question-desc">Pesquise sobre códigos de status de resposta de servidores HTTP (ex: 200, 404, 500, 403). Explique com suas palavras o que são e para que servem, apresentando pelo menos quatro exemplos.</p>
+            <div class="form-group" style="margin-bottom:0;">
+                <textarea id="q6-resposta" name="q6" placeholder="Escreva sua análise técnica detalhada aqui (mínimo de 30 caracteres)..." oninput="atualizarContador()"></textarea>
+                <div class="char-counter">
+                    <span id="contador" style="color:var(--text-muted)">0</span> caracteres
+                </div>
+            </div>
+        </section>
+
+        <!-- Bloco de Botões -->
+        <div class="actions">
+            <button type="button" id="btn-limpar" onclick="limparFormulario()">
+                Limpar Campos
+            </button>
+            <button type="button" id="btn-finalizar" onclick="finalizarAtividade()">
+                Salvar & Gerar Relatório
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 10px;"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </div>
+    </form>
+
+</div>
+
+<script>
+    const MIN_CARACTERES_Q6 = 30;
+
+    function atualizarContador() {
+        const textarea = document.getElementById('q6-resposta');
+        const contador = document.getElementById('contador');
+        const tamanho = textarea.value.trim().length;
+        
+        contador.textContent = tamanho;
+        if (tamanho > 0 && tamanho < MIN_CARACTERES_Q6) {
+            contador.style.color = 'var(--accent)';
+        } else {
+            contador.style.color = 'var(--success)';
+        }
+    }
+
+    function validarFormulario() {
+        let erros = [];
+        const nome = document.getElementById('nome').value.trim();
+        const curso = document.getElementById('curso').value.trim();
+
+        if (!nome) erros.push("A identificação do <strong>Aluno</strong> é obrigatória.");
+        if (!curso) erros.push("O <strong>Curso / Turma</strong> é obrigatório.");
+
+        for (let i = 1; i <= 5; i++) {
+            const respondida = document.querySelector(`input[name="q${i}"]:checked`);
+            if (!respondida) {
+                erros.push(`A <strong>Questão 0${i}</strong> não foi respondida.`);
+            }
+        }
+
+        const q6 = document.getElementById('q6-resposta').value.trim();
+        if (q6.length < MIN_CARACTERES_Q6) {
+            erros.push(`A <strong>Questão 06</strong> requer mais detalhes (mínimo de ${MIN_CARACTERES_Q6} caracteres).`);
+        }
+
+        return erros;
+    }
+
+    function mostrarErro(erros) {
+        const divErro = document.getElementById('mensagem-erro');
+        if (erros.length > 0) {
+            divErro.innerHTML = erros.join('<br>');
+            divErro.style.display = 'block';
+            divErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return true;
+        } else {
+            divErro.style.display = 'none';
+            return false;
+        }
+    }
+
+    function coletarRespostas() {
+        const respostas = {
+            nome: document.getElementById('nome').value.trim(),
+            curso: document.getElementById('curso').value.trim(),
+            objetivas: [],
+            aberta: document.getElementById('q6-resposta').value.trim(),
+            dataHora: new Date().toLocaleString('pt-BR')
+        };
+
+        for (let i = 1; i <= 5; i++) {
+            const radioSelecionado = document.querySelector(`input[name="q${i}"]:checked`);
+            if (radioSelecionado) {
+                const textoAlternativa = radioSelecionado.closest('.option').querySelector('.option-text').textContent;
+                respostas.objetivas.push({
+                    pergunta: `Questão 0${i}`,
+                    resposta: textoAlternativa
+                });
+            }
+        }
+
+        return respostas;
+    }
+
+    function finalizarAtividade() {
+        const erros = validarFormulario();
+        if (mostrarErro(erros)) return;
+
+        const respostas = coletarRespostas();
+        localStorage.setItem('atividadeWebRespostas', JSON.stringify(respostas));
+        window.location.href = 'relatorio.html';
+    }
+
+    function limparFormulario() {
+        if(confirm("Deseja apagar todos os dados informados?")) {
+            document.getElementById('atividade-form').reset();
+            document.getElementById('mensagem-erro').style.display = 'none';
+            atualizarContador();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+
+</body>
+</html>
